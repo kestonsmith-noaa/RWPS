@@ -6,8 +6,7 @@
 #PBS -l walltime=07:07:07
 #PBS -j oe 
 #PBS -o matrix.out
-##PBS -l select=1:ncpus=128:mpiprocs=128:ompthreads=1:mem=256GB
-#PBS -l select=4:ncpus=128:mpiprocs=128:ompthreads=1:mem=500GB
+#PBS -l select=10:ncpus=128:mpiprocs=128:ompthreads=1:mem=500GB
 #PBS -l place=excl
 #PBS -l place=vscatter:exclhost
 
@@ -15,8 +14,16 @@ cd /lfs/h2/emc/couple/noscrub/keston.smith/TestPRNC/RWPS/sorc/ww3.fd/regtests
 
 HOMErwps=/lfs/h2/emc/couple/noscrub/keston.smith/TestPRNC/RWPS
 
-PDY=20261124;cyc=00;meshID=oc_1500m_30km
-PDYstop=20261131
+PDY=$1
+cyc=$2
+meshID=$3
+
+module load prod_util/2.0.14
+N=7
+PDYstop=$(finddate.sh $PDY d+$N) 
+echo "simulation start date = $PDY"
+echo "simulation start date = $PDYstop"
+cd $HOMErwps/sorc/ww3.fd/regtests
 
 export HOMErwps
 export RWPSush=${HOMErwps}/ush
@@ -48,6 +55,9 @@ export DATAROOT=${OPSROOT}/tmp
 export DATA=${DATAROOT}/${jobid}
 
 mkdir -p rwps/forcing
+mkdir -p rwps/rwps
+mkdir -p rwps/rwps/input
+
 #cp $DATA/*.ww3 rwps/forcing/
 
 cp $DATA/current/rwps.t00z.oc_1500m_30km.current.nc rwps/forcing/
@@ -55,14 +65,14 @@ cp $DATA/ice/rwps.t00z.oc_1500m_30km.ice.nc rwps/forcing/
 cp $DATA/level/rwps.t00z.oc_1500m_30km.level.nc rwps/forcing/
 cp $DATA/wind/rwps.t00z.oc_1500m_30km.wind.nc rwps/forcing/
 
-cp rwps/input/ww3_grib.inp.tmpl rwps/input/ww3_grib.inp
-cp rwps/input/ww3_ounf.inp.tmpl rwps/input/ww3_ounf.inp
-cp rwps/input/ww3_outp.inp.tmpl rwps/input/ww3_outp.inp
-cp rwps/input/ww3_shel.inp.tmpl rwps/input/ww3_shel.inp
+cp $HOMErwps/rwps_input/*.inp.tmpl $HOMErwps/sorc/ww3.fd/regtests/rwps/input/
 
-sed -i "s|PDYSTART|$PDY|g" rwps/input/ww3_*.inp
-sed -i "s|PDYXSTOP|$PDYstop|g" rwps/input/ww3_*.inp
-
+##sed -i "s|PDYSTART|$PDY|g" rwps/input/ww3_*.inp
+##sed -i "s|PDYXSTOP|$PDYstop|g" rwps/input/ww3_*.inp
+sed -i "s|STARTDATE|$PDY|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
+sed -i "s|STOPDATE|$PDYstop|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
+sed -i "s|STARTTIME|000000|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
+sed -i "s|STOPTIME|000000|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
 
 module load PrgEnv-intel/8.1.0
 module load craype/2.7.13
@@ -95,7 +105,7 @@ module load grib_util/1.2.4
 module load wgrib2/2.0.8_wmo
 
 
-./bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work  -g e -f -p mpiexec -n 128 ../model rwps
+./bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work  -g e -f -p mpiexec -n 1280 ../model rwps
 
 
 

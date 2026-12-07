@@ -26,8 +26,8 @@ $ Time frame of calculations ----------------------------------------- $
 $ - Starting time in yyyymmdd hhmmss format.
 $ - Ending time in yyyymmdd hhmmss format.
 $
-   20261124 000000
-   20261131 000000
+   STARTDATE STARTTIME
+   STOPDATE STOPTIME
 $
 $ Define output data ------------------------------------------------- $
 $
@@ -62,7 +62,7 @@ $                               see w3iogo.ftn for additional doc.
 $          
 $          
 $
- 20261124 130000 3600 20261131 000000
+ STARTDATE STARTTIME 3600  STOPDATE STOPTIME
  N
  WLV WND CUR ICE HS T01 T02 DIR FP DP PHS PTP PDIR
 $
@@ -82,20 +82,11 @@ $          advised, because it will break the GrADS utility to
 $          plots spectra and source terms, and will make it more
 $          difficult to use point names in data files.
 $
-   20261124 000000 3600  20261131 000000
+   STARTDATE STARTTIME 3600  STOPDATE STOPTIME
 $                                          
 $output points for Inlet 
 $
 -72.31 40.44  a01
--72.34 40.50  a02
--72.38 40.55  a03
--72.40 40.59  a04
--72.42 40.63  a05
--72.44 40.67  a06
--72.46 40.72  a07
--72.47 40.76  a08
--72.49 40.81  a09
--72.51 40.84  a10
 $
    0.0   0.0  'STOPSTRING'
 $
@@ -110,8 +101,8 @@ $ Type 4 : Restart files (no additional data required).
 $                               The data file is restartN.ww3, see
 $                               w3iors.ftn for additional doc.
 $
-   20261124 000000 0  20261131 000000 T
-   20261124 000000 86400  20261131 000000
+   STARTDATE STARTTIME 0  STOPDATE STOPTIME T
+   STARTDATE STARTTIME 86400  STOPDATE STOPTIME
 $
 $ Type 5 : Boundary data (no additional data required).
 $                               The data file is nestN.ww3, see
