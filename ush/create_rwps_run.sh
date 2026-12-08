@@ -66,20 +66,21 @@ mkdir -p ${COMOUT}
 mkdir -p ${OUTPUT}
 
 #Retrieve current and process for forecast cycle
-qsub -V -o -W block=true ${OUTPUT}/prep_current.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prep_current.ecf
-qsub -V -o -W block=true ${OUTPUT}/prep_ice.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prep_ice.ecf
-qsub -V -o -W block=true ${OUTPUT}/prep_waterlevel.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prep_waterlevel.ecf
-qsub -V -o -W block=true ${OUTPUT}/prep_wind.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prep_wind.ecf
+qsub -V -o ${OUTPUT}/prep_current.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prep_current.ecf
+qsub -V -o ${OUTPUT}/prep_ice.${PDY}.${cyc}.${meshID}.out  -W block=true ${HOMErwps}/ecf/jrwps_prep_ice.ecf
+qsub -V -o ${OUTPUT}/prep_waterlevel.${PDY}.${cyc}.${meshID}.out  -W block=true ${HOMErwps}/ecf/jrwps_prep_waterlevel.ecf
+qsub -V -o ${OUTPUT}/prep_wind.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prep_wind.ecf
 
 ${RWPSush}/rwps_make_prnc_inp.sh
 
-
 #Retrieve current and process for forecast cycle
-qsub -V -o -W block=true ${OUTPUT}/prnc.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prnc.ecf
+qsub -V -o ${OUTPUT}/prnc.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prnc.ecf
 
-cp $HOMErwps/rwps_input/jobcard $HOMErwps/sorc/ww3.fd/regtests/jobcard 
-cd $HOMErwps/sorc/ww3.fd/regtests
-qsub jobcard
+${RWPSush}/rwps_run_ww3.sh $PDY $cyc $meshID
+
+#cp $HOMErwps/rwps_input/jobcard $HOMErwps/sorc/ww3.fd/regtests/jobcard 
+#cd $HOMErwps/sorc/ww3.fd/regtests
+#qsub jobcard
 
 
 

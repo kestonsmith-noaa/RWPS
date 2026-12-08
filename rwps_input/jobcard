@@ -9,14 +9,14 @@
 #PBS -l place=excl
 #PBS -l place=vscatter:exclhost
 
-
-#PDY=$1
-#cyc=$2
-#meshID=$3
+RWPSarchive=/lfs/h2/emc/couple/noscrub/keston.smith/RWPSarchive
+mkdir -p $RWPSarchive
 
 module load prod_util/2.0.14
 N=7
 PDYstop=$(finddate.sh $PDY d+$N) 
+PDYplus1=$(finddate.sh $PDY d+1)
+PDYminus1=$(finddate.sh $PDY d-1)
 
 echo "simulation start date = $PDY"
 echo "simulation start date = $PDYstop"
@@ -104,7 +104,26 @@ module load wgrib2/2.0.8_wmo
 
 cd $HOMErwps/sorc/ww3.fd/regtests
 
-$HOMErwps/sorc/ww3.fd/regtests/bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work  -g e -f -p mpiexec -n 1280 ../model rwps
+# copy hotstart file to current run directory
+mkdir $HOMErwps/sorc/ww3.fd/regtests/rwps/work
+ww3_restart_file=$RWPSarchive/rwps.$meshID.$PDYminus1.t${cyc}z/work/$PDY.000000.restart.ww3
 
+if [ -f "$ww3_restart_file" ]; then
+    echo "coping $ww3_restart_file to $HOMErwps/sorc/ww3.fd/regtests/rwps/work/restart.ww3"
+    cp $ww3_restart_file $HOMErwps/sorc/ww3.fd/regtests/rwps/work/restart.ww3
+else
+    echo "ww3 restart file not found"
+fi
 
+##cp $RWPSarchive/rwps.$meshID.$PDYminus1.t${cyc}z/$PDY.000000.restart.ww3 $HOMErwps/sorc/ww3.fd/regtests/rwps/work/restart.ww3
+
+$HOMErwps/sorc/ww3.fd/regtests/bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work -g e -f -p mpiexec -n 1280 ../model rwps
+
+archive_dirname=$RWPSarchive/rwps.$meshID.$PDY.t${cyc}z
+if [ -d "$archive_dirname" ]; then
+    old_archive=${archive_dirname}_old
+    mv $archive_dirname $old_archive
+fi
+
+mv $HOMErwps/sorc/ww3.fd/regtests/rwps $archive_dirname
 
