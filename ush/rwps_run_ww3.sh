@@ -33,10 +33,8 @@ export KEEPDATA="YES"
 readonly HOMErwps=$(cd "$(dirname "$(readlink -f -n "${BASH_SOURCE[0]}")")" && git rev-parse --show-toplevel)
 export HOMErwps
 
-export RWPSush=${HOMErwps}/ush
-
-source ${HOMErwps}/ush/detect_machine.sh
-source ${HOMErwps}/versions/run.${MACHINE_ID}.ver
+#source ${HOMErwps}/ush/detect_machine.sh
+#source ${HOMErwps}/versions/run.${MACHINE_ID}.ver
 
 ##################################
 export mesh="${HOMErwps}/fix/${meshID}/rwps.${meshID}.msh"
@@ -65,11 +63,10 @@ mkdir -p ${DATA}
 mkdir -p ${COMOUT}
 mkdir -p ${OUTPUT}
 
-#cp $HOMErwps/rwps_input/jobcard $HOMErwps/sorc/ww3.fd/regtests/jobcard 
-#cd $HOMErwps/sorc/ww3.fd/regtests
-qsub -V -o $HOMErwps/rwps_input/jobcard
+echo "$HOMErwps/rwps_input/jobcard"
 
-
+qsub -V -o ./run_ww3_rwps.out $HOMErwps/rwps_input/jobcard
+##qsub -V -o ${OUTPUT}/run_ww3.${PDY}.${cyc}.${meshID}.out $HOMErwps/rwps_input/jobcard
 
 set +x
 echo ' '
