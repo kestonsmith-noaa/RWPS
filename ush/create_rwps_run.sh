@@ -77,6 +77,11 @@ ${RWPSush}/rwps_make_prnc_inp.sh
 #Retrieve current and process for forecast cycle
 qsub -V -o -W block=true ${OUTPUT}/prnc.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prnc.ecf
 
+cp $HOMErwps/rwps_input/jobcard $HOMErwps/sorc/ww3.fd/regtests/jobcard 
+cd $HOMErwps/sorc/ww3.fd/regtests
+qsub jobcard
+
+
 
 set +x
 echo ' '

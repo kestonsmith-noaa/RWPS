@@ -1,5 +1,4 @@
 #!/bin/bash
-
 #PBS -N ww3reg
 #PBS -A GFS-DEV
 #PBS -q dev
@@ -10,9 +9,8 @@
 #PBS -l place=excl
 #PBS -l place=vscatter:exclhost
 
-cd /lfs/h2/emc/couple/noscrub/keston.smith/TestPRNC/RWPS/sorc/ww3.fd/regtests
-
-HOMErwps=/lfs/h2/emc/couple/noscrub/keston.smith/TestPRNC/RWPS
+#cd /lfs/h2/emc/couple/noscrub/keston.smith/TestPRNC/RWPS/sorc/ww3.fd/regtests
+#HOMErwps=/lfs/h2/emc/couple/noscrub/keston.smith/TestPRNC/RWPS
 
 PDY=$1
 cyc=$2
@@ -21,12 +19,11 @@ meshID=$3
 module load prod_util/2.0.14
 N=7
 PDYstop=$(finddate.sh $PDY d+$N) 
+
 echo "simulation start date = $PDY"
 echo "simulation start date = $PDYstop"
-cd $HOMErwps/sorc/ww3.fd/regtests
 
-export HOMErwps
-export RWPSush=${HOMErwps}/ush
+cd $HOMErwps/sorc/ww3.fd/regtests
 
 source ${HOMErwps}/ush/detect_machine.sh
 source ${HOMErwps}/versions/run.${MACHINE_ID}.ver
@@ -35,6 +32,7 @@ source ${HOMErwps}/versions/run.${MACHINE_ID}.ver
 export mesh="${HOMErwps}/fix/${meshID}/rwps.${meshID}.msh"
 meshname="${mesh##*/}"
 export meshname="${meshname: 0: -4}"
+cp $mesh $HOMErwps/sorc/ww3.fd/regtests/rwps/input/rwps.msh
 ##################################
 
 # TODO: OPSROOT=/lfs/$FS/ops/$envir
@@ -54,21 +52,23 @@ export DATAROOT=${OPSROOT}/tmp
 # TODO: $jobid is not set if this is run directly
 export DATA=${DATAROOT}/${jobid}
 
-mkdir -p rwps/forcing
-mkdir -p rwps/rwps
-mkdir -p rwps/rwps/input
+mkdir -p $HOMErwps/sorc/ww3.fd/regtests/rwps/
+mkdir -p $HOMErwps/sorc/ww3.fd/regtests/rwps/forcing
+mkdir -p $HOMErwps/sorc/ww3.fd/regtests/rwps/input
 
 #cp $DATA/*.ww3 rwps/forcing/
 
-cp $DATA/current/rwps.t00z.oc_1500m_30km.current.nc rwps/forcing/
-cp $DATA/ice/rwps.t00z.oc_1500m_30km.ice.nc rwps/forcing/
-cp $DATA/level/rwps.t00z.oc_1500m_30km.level.nc rwps/forcing/
-cp $DATA/wind/rwps.t00z.oc_1500m_30km.wind.nc rwps/forcing/
+cp $DATA/current/rwps.t00z.oc_1500m_30km.current.nc $HOMErwps/sorc/ww3.fd/regtests/rwps/forcing/
+cp $DATA/ice/rwps.t00z.oc_1500m_30km.ice.nc $HOMErwps/sorc/ww3.fd/regtests/rwps/forcing/
+cp $DATA/level/rwps.t00z.oc_1500m_30km.level.nc $HOMErwps/sorc/ww3.fd/regtests/rwps/forcing/
+cp $DATA/wind/rwps.t00z.oc_1500m_30km.wind.nc $HOMErwps/sorc/ww3.fd/regtests/rwps/forcing/
 
-cp $HOMErwps/rwps_input/*.inp.tmpl $HOMErwps/sorc/ww3.fd/regtests/rwps/input/
+#cp $HOMErwps/rwps_input/*.inp.tmpl $HOMErwps/sorc/ww3.fd/regtests/rwps/input/
+cp $HOMErwps/rwps_input/*.inp $HOMErwps/sorc/ww3.fd/regtests/rwps/input/
 
 ##sed -i "s|PDYSTART|$PDY|g" rwps/input/ww3_*.inp
 ##sed -i "s|PDYXSTOP|$PDYstop|g" rwps/input/ww3_*.inp
+
 sed -i "s|STARTDATE|$PDY|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
 sed -i "s|STOPDATE|$PDYstop|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
 sed -i "s|STARTTIME|000000|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
@@ -104,8 +104,9 @@ module load zstd/1.5.0
 module load grib_util/1.2.4
 module load wgrib2/2.0.8_wmo
 
+cd $HOMErwps/sorc/ww3.fd/regtests
 
-./bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work  -g e -f -p mpiexec -n 1280 ../model rwps
+$HOMErwps/sorc/ww3.fd/regtests/bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work  -g e -f -p mpiexec -n 1280 ../model rwps
 
 
 
