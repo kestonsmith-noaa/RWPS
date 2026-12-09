@@ -5,7 +5,8 @@
 #PBS -l walltime=07:07:07
 #PBS -j oe 
 #PBS -o run_ww3_rwps.out
-#PBS -l select=10:ncpus=128:mpiprocs=128:ompthreads=1:mem=500GB
+##PBS -l select=10:ncpus=128:mpiprocs=128:ompthreads=1:mem=500GB
+#PBS -l select=50:ncpus=128:mpiprocs=128:ompthreads=1:mem=500GB
 #PBS -l place=excl
 #PBS -l place=vscatter:exclhost
 
@@ -61,7 +62,6 @@ cp $DATA/ice/rwps.t00z.oc_1500m_30km.ice.nc $HOMErwps/sorc/ww3.fd/regtests/rwps/
 cp $DATA/level/rwps.t00z.oc_1500m_30km.level.nc $HOMErwps/sorc/ww3.fd/regtests/rwps/forcing/
 cp $DATA/wind/rwps.t00z.oc_1500m_30km.wind.nc $HOMErwps/sorc/ww3.fd/regtests/rwps/forcing/
 
-#cp $HOMErwps/rwps_input/*.inp.tmpl $HOMErwps/sorc/ww3.fd/regtests/rwps/input/
 cp $HOMErwps/rwps_input/*.inp $HOMErwps/sorc/ww3.fd/regtests/rwps/input/
 
 ##sed -i "s|PDYSTART|$PDY|g" rwps/input/ww3_*.inp
@@ -72,35 +72,17 @@ sed -i "s|STOPDATE|$PDYstop|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.i
 sed -i "s|STARTTIME|000000|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
 sed -i "s|STOPTIME|000000|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
 
-module load PrgEnv-intel/8.1.0
-module load craype/2.7.13
-module load intel/19.1.3.304
-module load cray-mpich/8.1.12
-module load cray-pals/1.3.2
-module load cmake/3.20.2
-module load jasper/2.0.25
-module load zlib/1.2.11
-module load libjpeg/9c
-module load libpng/1.6.37
-module load hdf5-D/1.14.0
-module load netcdf-D/4.9.2
-module load pio-D/2.5.10
-module load esmf-D/8.8.0
-module load fms-D/2024.01
-module load bacio/2.4.1
-module load crtm/2.4.0
-module load g2/3.5.1
-module load g2tmpl/1.13.0
-module load ip/5.4.1
-module load w3emc/2.12.0
-module load gftl-shared/1.6.1
-module load mapl-D/2.53.0
-module load pnetcdf-D/1.12.2
-module load scotch/7.0.4
-module load zstd/1.5.0
+sed -i "s|MESHID|$meshID|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_prnc*.inp
 
-module load grib_util/1.2.4
-module load wgrib2/2.0.8_wmo
+Nnodes=10
+dt=900.
+Nprocs=1280
+if [[ "$meshID" == "oc_500m_10km" ]]; then
+    dt=450.
+    Nnodes=50
+    Nprocs=6400
+fi
+sed -i "s|DELTAT|$dt|g" $HOMErwps/sorc/ww3.fd/regtests/rwps/input/ww3_*.inp
 
 cd $HOMErwps/sorc/ww3.fd/regtests
 
@@ -117,7 +99,20 @@ fi
 
 ##cp $RWPSarchive/rwps.$meshID.$PDYminus1.t${cyc}z/$PDY.000000.restart.ww3 $HOMErwps/sorc/ww3.fd/regtests/rwps/work/restart.ww3
 
-$HOMErwps/sorc/ww3.fd/regtests/bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work -g e -f -p mpiexec -n 1280 ../model rwps
+#$HOMErwps/sorc/ww3.fd/regtests/bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work -g e -f -p mpiexec -n 1280 ../model rwps
+#$HOMErwps/sorc/ww3.fd/regtests/bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work -g e -f -p mpiexec -n 6400 ../model rwps
+#$HOMErwps/sorc/ww3.fd/regtests/bin/run_cmake_test -o all -S -T -s MPI -s PDLIB -i input -w work -g e -f -p mpiexec -n $Nprocs ../model rwps
+cp $HOMErwps/rwps_input/jobcard_ww3 $HOMErwps/sorc/ww3.fd/regtests
+#qsub -V jobcard_ww3
+#qsub -V -o ${OUTPUT}/prep_current.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prep_current.ecf
+
+RWPSww3=${HOMErwps}/sorc/ww3.fd/regtests/rwps/
+
+cp ${HOMErwps}/rwps_input/jobcard_ww3 ${RWPSww3}/input/
+sed -i "s|NNODES|$Nnodes|g" ${RWPSww3}/input/jobcard_ww3
+sed -i "s|NPROCS|$Nprocs|g" ${RWPSww3}/input/jobcard_ww3
+
+qsub -V -o ${RWPSww3}/rwps.ww3.${PDY}.${cyc}.${meshID}.out -W block=true ${RWPSww3}/input/jobcard_ww3
 
 archive_dirname=$RWPSarchive/rwps.$meshID.$PDY.t${cyc}z
 if [ -d "$archive_dirname" ]; then

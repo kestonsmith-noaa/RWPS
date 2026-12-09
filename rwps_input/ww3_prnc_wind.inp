@@ -43,7 +43,7 @@ $
 $ Define data files -------------------------------------------------- $
 $ The input line identifies the filename using for the forcing field.
 $
-   '../forcing/rwps.t00z.oc_1500m_30km.wind.nc'
+   '../forcing/rwps.t00z.MESHID.wind.nc'
 $
 $ -------------------------------------------------------------------- $
 $ End of input file                                                    $

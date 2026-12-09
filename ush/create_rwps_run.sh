@@ -66,17 +66,27 @@ mkdir -p ${COMOUT}
 mkdir -p ${OUTPUT}
 
 #Retrieve current and process for forecast cycle
-qsub -V -o ${OUTPUT}/prep_current.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prep_current.ecf
-qsub -V -o ${OUTPUT}/prep_ice.${PDY}.${cyc}.${meshID}.out  -W block=true ${HOMErwps}/ecf/jrwps_prep_ice.ecf
-qsub -V -o ${OUTPUT}/prep_waterlevel.${PDY}.${cyc}.${meshID}.out  -W block=true ${HOMErwps}/ecf/jrwps_prep_waterlevel.ecf
-qsub -V -o ${OUTPUT}/prep_wind.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prep_wind.ecf
+qsub -V -o ${OUTPUT}/prep_current.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prep_current.ecf &
+qsub -V -o ${OUTPUT}/prep_ice.${PDY}.${cyc}.${meshID}.out  -W block=true ${HOMErwps}/ecf/jrwps_prep_ice.ecf &
+qsub -V -o ${OUTPUT}/prep_waterlevel.${PDY}.${cyc}.${meshID}.out  -W block=true ${HOMErwps}/ecf/jrwps_prep_waterlevel.ecf &
+qsub -V -o ${OUTPUT}/prep_wind.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prep_wind.ecf &
 
-${RWPSush}/rwps_make_prnc_inp.sh
+wait;
 
-#Retrieve current and process for forecast cycle
-qsub -V -o ${OUTPUT}/prnc.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prnc.ecf
+#IDcurrent=$(qsub -V -o ${OUTPUT}/prep_current.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prep_current.ecf)
+#IDice=$(qsub -V -o ${OUTPUT}/prep_ice.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prep_ice.ecf)
+#IDlevel=$(qsub -V -o ${OUTPUT}/prep_waterlevel.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prep_waterlevel.ecf)
+#IDwind=$(qsub -V -o ${OUTPUT}/prep_wind.${PDY}.${cyc}.${meshID}.out ${HOMErwps}/ecf/jrwps_prep_wind.ecf)
 
-${RWPSush}/rwps_run_ww3.sh $PDY $cyc $meshID
+#NOT NEEDED HERE
+##${RWPSush}/rwps_make_prnc_inp.sh
+##qsub -V -o ${OUTPUT}/prnc.${PDY}.${cyc}.${meshID}.out -W block=true ${HOMErwps}/ecf/jrwps_prnc.ecf
+#qsub  -V -o ${OUTPUT}/prnc.${PDY}.${cyc}.${meshID}.out -W depend=afterok:${IDcurrent}:${IDice}:${IDlevel}:${IDwind} -W block=true ${HOMErwps}/ecf/jrwps_prnc.ecf
+
+$HOMErwps/ush/setup_ww3_jobcard.sh $PDY $cyc $meshID
+
+
+#${RWPSush}/rwps_run_ww3.sh $PDY $cyc $meshID
 
 #cp $HOMErwps/rwps_input/jobcard $HOMErwps/sorc/ww3.fd/regtests/jobcard 
 #cd $HOMErwps/sorc/ww3.fd/regtests
