@@ -18,6 +18,11 @@ echo ' Start of prepare_forcing.sh at: '
 date
 
 set -x
+
+export JustNBMWind="False"
+export JustSTOFSCurrent="False"
+export JustRTOFSIce="False"
+
 # Use LOUD variable to turn on/off trace.  Defaults to YES (on).
 export LOUD=${LOUD:-YES}; [[ $LOUD = yes ]] && export LOUD=YES
 [[ "$LOUD" != YES ]] && set +x

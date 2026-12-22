@@ -122,73 +122,74 @@ else
 fi
 ###############################################################################
 
+if [ $JustNBMWind=="Flase" ]; then
 ###############################################################################
 # (B)
 #interpolate rrfs hi domain winds to rwps mesh
-python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_hi} ${rrfs_hi_wghts} ${rwps_hi} ${windvars} -1
+    python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_hi} ${rrfs_hi_wghts} ${rwps_hi} ${windvars} -1
 #add mesh geometry into interpolated file
-python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_hi} ${mesh}
+    python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_hi} ${mesh}
 # Add error covariance field to files with interpolated fields for bayesian update
 # Based on distance to boundary of input field and commant line parameters InternalVariance:BoundaryVariance:LengthScale(km) 
-python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_hi} ${rrfs_hi_dist} 4.:40.:200.
-err=$?                 # if err not =0  then script failed to process rrfs hi domain
-if [$err != 0 ]; then
-    msg="WARNING: Failed to process rrfs forecast for domain hi, proceeding with nbm wind for this region" 
-    echo "$msg"
-    postmsg "$msg"      
-fi
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_hi} ${rrfs_hi_dist} 4.:40.:200.
+    err=$?                 # if err not =0  then script failed to process rrfs hi domain
+    if [$err != 0 ]; then
+        msg="WARNING: Failed to process rrfs forecast for domain hi, proceeding with nbm wind for this region" 
+        echo "$msg"
+        postmsg "$msg"      
+    fi
 ###############################################################################
 
 ###############################################################################
 # (C)
-python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_pr} ${rrfs_pr_wghts} ${rwps_pr} ${windvars} -1
-python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_pr} ${mesh}
-python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_pr} ${rrfs_pr_dist} 4.:40.:150.
-err=$?                 # Failed to process rrfs hi domain
-if [$err != 0 ]; then
-    msg="WARNING: Failed to process rrfs forecast for domain pr, proceeding with nbm wind for this region" 
-    echo "$msg"
-    postmsg "$msg"      
-fi
+    python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_pr} ${rrfs_pr_wghts} ${rwps_pr} ${windvars} -1
+    python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_pr} ${mesh}
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_pr} ${rrfs_pr_dist} 4.:40.:150. 
+    err=$?                 # Failed to process rrfs hi domain
+    if [$err != 0 ]; then
+        msg="WARNING: Failed to process rrfs forecast for domain pr, proceeding with nbm wind for this region" 
+        echo "$msg"
+        postmsg "$msg"      
+    fi
 ###############################################################################
 
 ###############################################################################
 # (D)
-python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_ak} ${rrfs_ak_wghts} ${rwps_ak} ${windvars} -1
-python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_ak} ${mesh}
-python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_ak} ${rrfs_ak_dist} 9.:90.:500.
-err=$?                 
-if [$err != 0 ]; then
-    msg="WARNING: Failed to process rrfs forecast for domain ak, proceeding with nbm wind for this region" 
-    echo "$msg"
-    postmsg "$msg"      
-fi
+    python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_ak} ${rrfs_ak_wghts} ${rwps_ak} ${windvars} -1
+    python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_ak} ${mesh}
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_ak} ${rrfs_ak_dist} 9.:90.:500.
+    err=$?                 
+    if [$err != 0 ]; then
+        msg="WARNING: Failed to process rrfs forecast for domain ak, proceeding with nbm wind for this region" 
+        echo "$msg"
+        postmsg "$msg"      
+    fi
 ###############################################################################
 
 ###############################################################################
 # (E)
-python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_conus} ${rrfs_conus_wghts} ${rwps_conus} ${windvars} -1
-python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_conus} ${mesh}
-python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_conus} ${rrfs_conus_dist} 16.:160.:1000.
-err=$?
-if [$err != 0 ]; then
-    msg="WARNING: Failed to process rrfs forecast for domain conus, proceeding with nbm wind for this region" 
-    echo "$msg"
-    postmsg "$msg"      
-fi
+    python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_conus} ${rrfs_conus_wghts} ${rwps_conus} ${windvars} -1
+    python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_conus} ${mesh}
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_conus} ${rrfs_conus_dist} 16.:160.:1000.
+    err=$?
+    if [$err != 0 ]; then
+        msg="WARNING: Failed to process rrfs forecast for domain conus, proceeding with nbm wind for this region" 
+        echo "$msg"
+        postmsg "$msg"      
+    fi
 ###############################################################################
 
 ###############################################################################
 # (F)
-python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_na} ${rrfs_na_wghts} ${rwps_na} ${windvars} -1
-python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_na} ${mesh}
-python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_na} ${rrfs_na_dist} 50.:500.:1500.
-err=$?
-if [$err != 0 ]; then
-    msg="WARNING: Failed to process rrfs forecast for domain na, proceeding with nbm wind for this region" 
-    echo "$msg"
-    postmsg "$msg"      
-fi
+    python ${USHrwps}/preprocess/interpolate_with_weights.py ${rrfs_na} ${rrfs_na_wghts} ${rwps_na} ${windvars} -1
+    python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_na} ${mesh}
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_na} ${rrfs_na_dist} 50.:500.:1500.
+    err=$?
+    if [$err != 0 ]; then
+        msg="WARNING: Failed to process rrfs forecast for domain na, proceeding with nbm wind for this region" 
+        echo "$msg"
+        postmsg "$msg"      
+    fi
 ###############################################################################
 
 # Sections (A) through (F) can be executed in parallel but must both compleate 
@@ -196,67 +197,76 @@ fi
 
 ###############################################################################
 # (G)
-if [ -f ${rwps_na} ]; then # this should be any of the rwps_(rrfs_domain) files that exist
+    if [ -f ${rwps_na} ]; then # this should be any of the rwps_(rrfs_domain) files that exist
     #Interpolate NBM in time to times within the NBM forecast covered by the RRFS forecast
-    python ${USHrwps}/preprocess/interp_time.py ${rwps_oc} ${rwps_na} ${rwps_oc_ti} ${windvars}
-    export err=$?; err_chk                 # error checking
-else
+        python ${USHrwps}/preprocess/interp_time.py ${rwps_oc} ${rwps_na} ${rwps_oc_ti} ${windvars}
+        export err=$?; err_chk                 # error checking
+    else
     # if rrfs forecast is missing just use nbm times and proceed
-    cp ${rwps_oc} ${rwps_oc_ti}
-fi
+        cp ${rwps_oc} ${rwps_oc_ti}
+    fi
 #add mesh geometry into file
-python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_oc_ti} ${mesh}
-export err=$?; err_chk                 # error checking
+    python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rwps_oc_ti} ${mesh}
+    export err=$?; err_chk                 # error checking
 #add prescribed error covariance for nbm oc domain (assumed constant 100. (m/s)^2 )
-python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_oc_ti} ${nbm_oc_dist} 100.
-export err=$?; err_chk                 # error checking
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_oc_ti} ${nbm_oc_dist} 100.
+    export err=$?; err_chk                 # error checking
 
-cp $rwps_oc_ti ${rwps_wind}
+    cp $rwps_oc_ti ${rwps_wind}
+
 # apply bayesian update to nbm oc winds based on available rrfs wind forecasts for domains 
 # hi, pr, ak, conus, and na
-if [ -f ${rwps_hi} ]; then
-    echo "incorporating hi winds"
-    python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_hi} tmp_wind.nc ${windvars}
-    export err=$?; err_chk                 # error checking
-    mv tmp_wind.nc ${rwps_wind}
-else
-    echo "WARNING: no local rrfs forecast available for hi domain. missing ${rwps_hi}"
-fi
+    if [ -f ${rwps_hi} ]; then
+        echo "incorporating hi winds"
+        python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_hi} tmp_wind.nc ${windvars}
+        export err=$?; err_chk                 # error checking
+        mv tmp_wind.nc ${rwps_wind}
+    else
+        echo "WARNING: no local rrfs forecast available for hi domain. missing ${rwps_hi}"
+    fi
 
-if [ -f ${rwps_pr} ]; then
-    echo "incorporating pr winds"
-    python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_pr} tmp_wind.nc ${windvars}
-    export err=$?; err_chk                 # error checking
-    mv tmp_wind.nc ${rwps_wind}
-else
-    echo "WARNING: no local rrfs forecast available for pr domain. missing ${rwps_pr}"
-fi
+    if [ -f ${rwps_pr} ]; then
+        echo "incorporating pr winds"
+        python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_pr} tmp_wind.nc ${windvars}
+        export err=$?; err_chk                 # error checking
+        mv tmp_wind.nc ${rwps_wind}
+    else
+        echo "WARNING: no local rrfs forecast available for pr domain. missing ${rwps_pr}"
+    fi
 
-if [ -f ${rwps_ak} ]; then
-    echo "incorporating ak winds"
-    python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_ak} tmp_wind.nc ${windvars}
-    export err=$?; err_chk                 # error checking
-    mv tmp_wind.nc ${rwps_wind}
-else
-    echo "WARNING: no local rrfs forecast available for ak domain. missing ${rwps_ak}"
-fi
+    if [ -f ${rwps_ak} ]; then
+        echo "incorporating ak winds"
+        python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_ak} tmp_wind.nc ${windvars}
+        export err=$?; err_chk                 # error checking
+        mv tmp_wind.nc ${rwps_wind}
+    else
+        echo "WARNING: no local rrfs forecast available for ak domain. missing ${rwps_ak}"
+    fi
 
-if [ -f ${rwps_conus} ]; then
-    echo "incorporating conus winds"
-    python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_conus} tmp_wind.nc ${windvars}
-    export err=$?; err_chk                 # error checking
-    mv tmp_wind.nc ${rwps_wind}
-else
-    echo "WARNING: no local rrfs forecast available for conus domain. missing ${rwps_conus}"
-fi
+    if [ -f ${rwps_conus} ]; then
+        echo "incorporating conus winds"
+        python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_conus} tmp_wind.nc ${windvars}
+        export err=$?; err_chk                 # error checking
+        mv tmp_wind.nc ${rwps_wind}
+    else
+        echo "WARNING: no local rrfs forecast available for conus domain. missing ${rwps_conus}"
+    fi
 
-if [ -f ${rwps_na} ]; then
-    echo "incorporating na winds"
-    python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_na} tmp_wind.nc ${windvars}
-    export err=$?; err_chk                 # error checking
-    mv tmp_wind.nc ${rwps_wind}
-else
-    echo "WARNING: no local rrfs forecast available for na domain. missing ${rwps_na}"
-fi
+    if [ -f ${rwps_na} ]; then
+        echo "incorporating na winds"
+        python ${USHrwps}/preprocess/bayes_forecast_update.py ${rwps_wind} ${rwps_na} tmp_wind.nc ${windvars}
+        export err=$?; err_chk                 # error checking
+        mv tmp_wind.nc ${rwps_wind}
+    else
+        echo "WARNING: no local rrfs forecast available for na domain. missing ${rwps_na}"
+    fi
 ###############################################################################
+else
+#add prescribed error covariance for nbm oc domain (assumed constant 100. (m/s)^2 )
+   echo "KWS :  ${rwps_oc} ${rwps_wind}"
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_oc} ${nbm_oc_dist} 100.
+    export err=$?; err_chk                 # error checking
+    cp ${rwps_oc} ${rwps_wind}
 
+
+fi

@@ -14,8 +14,10 @@ cd ${DATA}
 
 ###############################################################################
 # (A)
-${USHrwps}/preprocess/rtofs/get_rtofs.sh ${PDY}
-export err=$?; err_chk
+if [ $JustSTOFScurrent=="Flase" ]; then
+    ${USHrwps}/preprocess/rtofs/get_rtofs.sh ${PDY}
+    export err=$?; err_chk
+fi
 ###############################################################################
 
 ###############################################################################

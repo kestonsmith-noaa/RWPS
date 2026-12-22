@@ -17,13 +17,13 @@ cd ${DATA}
 ${USHrwps}/preprocess/rtofs/get_rtofs_ice.sh ${PDY} ${cyc}
 export err=$?; err_chk
 ###############################################################################
-
+if [ JustRTOFSIce=="Flase" ]; then
 ###############################################################################
 # (B)
-${USHrwps}/preprocess/nbm/get_nbm_ice.sh ${PDY} ${cyc}
-export err=$?; err_chk
+    ${USHrwps}/preprocess/nbm/get_nbm_ice.sh ${PDY} ${cyc}
+    export err=$?; err_chk
 ###############################################################################
-
+fi
 # (A) and (B) can be executed in parallel but must both compleate before (C)
 
 ###############################################################################

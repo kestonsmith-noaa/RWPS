@@ -21,39 +21,40 @@ echo "retrieved winds from nbm oc domain"
 echo "Not retrieving other nbm domain winds"
 ###############################################################################
 
+if [ $JustNBMWind=="Flase" ]; then
 ###############################################################################
 # (B)
-${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} na
-export err=$?; err_chk
-echo "retrieved winds from rrfs na domain"
+    ${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} na
+    export err=$?; err_chk
+    echo "retrieved winds from rrfs na domain"
 ###############################################################################
 
 ###############################################################################
 # (C)
-${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} ak
-export err=$?; err_chk
-echo "retrieved winds from rrfs ak domain"
+    ${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} ak
+    export err=$?; err_chk
+    echo "retrieved winds from rrfs ak domain"
 ###############################################################################
 
 ###############################################################################
 # (D)
-${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} pr
-export err=$?; err_chk
-echo "retrieved winds from rrfs pr domain"
+    ${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} pr
+    export err=$?; err_chk
+    echo "retrieved winds from rrfs pr domain"
 ###############################################################################
 
 ###############################################################################
 # (E)
-${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} hi
-export err=$?; err_chk
-echo "retrieved winds from rrfs hi domain"
+    ${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} hi
+    export err=$?; err_chk
+    echo "retrieved winds from rrfs hi domain"
 ###############################################################################
 
 ###############################################################################
 # (F)
-${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} conus
-export err=$?; err_chk
-echo "retrieved winds from rrfs conus domain"
+    ${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} conus
+    export err=$?; err_chk
+    echo "retrieved winds from rrfs conus domain"
 ###############################################################################
 
 # Sections (A) through (F) can be executed in parallel but must all compleate 
@@ -61,7 +62,8 @@ echo "retrieved winds from rrfs conus domain"
     
 ###############################################################################
 # (G)
-echo "finished retrieving winds from rrfs and nbm for rwps wind"
+     echo "finished retrieving winds from rrfs for rwps wind"
+fi
 
 ${HOMErwps}/ush/preprocess/process_wind.sh
 export err=$?; err_chk

@@ -68,29 +68,30 @@ varnames="ICEC_surface"
 
 rwps_ice="${DATA}/${meshname}.${PDY}.${cyc}.ice.nc"
 
+if [ $JustRTOFSIce=="Flase" ]; then
 #TODO: nbmice should be treated as optional - need to update logic to fallback to just global rtofs ice
-if [ ! -f "${nbmice}" ]; then
-    msg = "FATAL ERROR: missing nbm ice concentration file: ${nbmice}"
-    echo "$msg"
-    postmsg "$msg"      
-    err=1;export err;err_chk
-    exit $err
+    if [ ! -f "${nbmice}" ]; then
+       msg = "FATAL ERROR: missing nbm ice concentration file: ${nbmice}"
+       echo "$msg"
+       postmsg "$msg"      
+       err=1;export err;err_chk
+       exit $err
+    fi
+    if [ ! -f "${nbm_ak_wghts}" ]; then
+        echo msg = "FATAL ERROR: missing nbm ak interpolation weights file: ${nbm_ak_wghts}"
+        echo "$msg"
+        postmsg "$msg"      
+        err=2;export err;err_chk
+        exit $err
+    fi
+    if [ ! -f "${nbm_ak_dists}" ]; then
+        msg = "FATAL ERROR: missing nbm ak  distance to boundary file: ${nbm_ak_dists}"
+        echo "$msg"
+        postmsg "$msg"      
+        err=3;export err;err_chk
+        exit $err
+    fi
 fi
-if [ ! -f "${nbm_ak_wghts}" ]; then
-    echo msg = "FATAL ERROR: missing nbm ak interpolation weights file: ${nbm_ak_wghts}"
-    echo "$msg"
-    postmsg "$msg"      
-    err=2;export err;err_chk
-    exit $err
-fi
-if [ ! -f "${nbm_ak_dists}" ]; then
-    msg = "FATAL ERROR: missing nbm ak  distance to boundary file: ${nbm_ak_dists}"
-    echo "$msg"
-    postmsg "$msg"      
-    err=3;export err;err_chk
-    exit $err
-fi
-
 ###############################################################################
 # (A)
 # no extrapolation of ice beyond ak grid coverage
@@ -132,8 +133,11 @@ export err=$?; err_chk                 # error checking
 # (C)
 python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rtofs_rwps} ${mesh}
 export err=$?; err_chk                 # error checking
-python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${nbm_rwps} ${mesh}
-export err=$?; err_chk                 # error checking
+
+if [ $JustRTOFSIce=="Flase" ]; then
+
+    python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${nbm_rwps} ${mesh}
+    export err=$?; err_chk                 # error checking
 ###############################################################################
 
 # after (C) compleates (D) and (E) can be executed in parallel
@@ -141,16 +145,16 @@ export err=$?; err_chk                 # error checking
 ###############################################################################
 # (D)
 # interpolate from stofs to common stofs and rtofs times within range of stofs time
-python ${USHrwps}/preprocess/interp_time.py ${rtofs_rwps} ${nbm_rwps} ${rtofs_rwps_ti} ${varnames} False 
-export err=$?; err_chk                 # error checking
+    python ${USHrwps}/preprocess/interp_time.py ${rtofs_rwps} ${nbm_rwps} ${rtofs_rwps_ti} ${varnames} False 
+    export err=$?; err_chk                 # error checking
 ###############################################################################
 
 ###############################################################################
 # (E)
 # interpolate from rtofs to common stofs and rtofs times within range of stofs time
 # values out of range are extrapolated to assuming persistance
-python ${USHrwps}/preprocess/interp_time.py ${rtofs_rwps} ${nbm_rwps} ${nbm_rwps_ti} ${varnames} True
-export err=$?; err_chk                 # error checking
+    python ${USHrwps}/preprocess/interp_time.py ${rtofs_rwps} ${nbm_rwps} ${nbm_rwps_ti} ${varnames} True
+    export err=$?; err_chk                 # error checking
 ###############################################################################
 
 # (D) and (E) can be executed in parallel but must both compleate before (F)
@@ -158,13 +162,18 @@ export err=$?; err_chk                 # error checking
 ###############################################################################
 # (F)
 #uniform variance of 100.
-python ${USHrwps}/preprocess/add_err_var_to_file.py ${rtofs_rwps_ti} ${rtofs_dists} 100.
-export err=$?; err_chk                 # error checking
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${rtofs_rwps_ti} ${rtofs_dists} 100.
+    export err=$?; err_chk                 # error checking
 
 #interior variance of 4., boundary variance fof 400., transition lengthscale 9. km
-python ${USHrwps}/preprocess/add_err_var_to_file.py ${nbm_rwps_ti} ${nbm_ak_dists} 4.:400.:9.
-export err=$?; err_chk                 # error checking
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${nbm_rwps_ti} ${nbm_ak_dists} 4.:400.:9.
+    export err=$?; err_chk                 # error checking
 
-python ${USHrwps}/preprocess/bayes_forecast_update.py ${rtofs_rwps_ti} ${nbm_rwps_ti} ${rwps_ice} ${varnames}
-export err=$?; err_chk                 # error checking
+    python ${USHrwps}/preprocess/bayes_forecast_update.py ${rtofs_rwps_ti} ${nbm_rwps_ti} ${rwps_ice} ${varnames}
+    export err=$?; err_chk                 # error checking
 ###############################################################################
+else
+    python ${USHrwps}/preprocess/add_err_var_to_file.py ${rtofs_rwps} ${rtofs_dists} 100.
+    export err=$?; err_chk                 # error checking
+    cp ${rtofs_rwps} ${rwps_ice} 
+fi
