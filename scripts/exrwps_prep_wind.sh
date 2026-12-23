@@ -21,7 +21,7 @@ echo "retrieved winds from nbm oc domain"
 echo "Not retrieving other nbm domain winds"
 ###############################################################################
 
-if [ $JustNBMWind=="Flase" ]; then
+if [[ "${JustNBMWind}" = "False" ]]; then
 ###############################################################################
 # (B)
     ${USHrwps}/preprocess/rrfs/make_rrfs_wind.sh ${PDY} ${cyc} na

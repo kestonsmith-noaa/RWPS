@@ -17,7 +17,7 @@ cd ${DATA}
 ${USHrwps}/preprocess/rtofs/get_rtofs_ice.sh ${PDY} ${cyc}
 export err=$?; err_chk
 ###############################################################################
-if [ JustRTOFSIce=="Flase" ]; then
+if [[ "${JustRTOFSIce}" = "False" ]]; then
 ###############################################################################
 # (B)
     ${USHrwps}/preprocess/nbm/get_nbm_ice.sh ${PDY} ${cyc}

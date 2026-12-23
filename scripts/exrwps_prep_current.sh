@@ -14,7 +14,7 @@ cd ${DATA}
 
 ###############################################################################
 # (A)
-if [ $JustSTOFScurrent=="Flase" ]; then
+if [[ "${JustSTOFScurrent}" = "False" ]]; then
     ${USHrwps}/preprocess/rtofs/get_rtofs.sh ${PDY}
     export err=$?; err_chk
 fi

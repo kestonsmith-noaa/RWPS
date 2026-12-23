@@ -68,7 +68,7 @@ varnames="ICEC_surface"
 
 rwps_ice="${DATA}/${meshname}.${PDY}.${cyc}.ice.nc"
 
-if [ $JustRTOFSIce=="Flase" ]; then
+if [ "${JustRTOFSIce}" = "False" ]; then
 #TODO: nbmice should be treated as optional - need to update logic to fallback to just global rtofs ice
     if [ ! -f "${nbmice}" ]; then
        msg = "FATAL ERROR: missing nbm ice concentration file: ${nbmice}"
@@ -134,7 +134,7 @@ export err=$?; err_chk                 # error checking
 python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${rtofs_rwps} ${mesh}
 export err=$?; err_chk                 # error checking
 
-if [ $JustRTOFSIce=="Flase" ]; then
+if [[ "${JustRTOFSIce}" = "False" ]]; then
 
     python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${nbm_rwps} ${mesh}
     export err=$?; err_chk                 # error checking

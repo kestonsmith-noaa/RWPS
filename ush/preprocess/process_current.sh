@@ -104,7 +104,7 @@ python ${USHrwps}/preprocess/add_mesh_geom_to_file.py ${stofs_rwps} ${mesh}
 export err=$?; err_chk                 # error checking
 ###############################################################################
 
-if [ -f "${rtofscur}" ] && [ -f "${rtofs_wghts}" ] && [ -f "${rtofs_dists}"] && [$JustSTOFScurrent=="Flase"]; then
+if [ -f "${rtofscur}" ] && [ -f "${rtofs_wghts}" ] && [ -f "${rtofs_dists}"] && ["${JustSTOFScurrent}" = "False"]; then
     echo "RTOFS current forecast IS available. Combining with STOFS current forecast"
     echo "outputting combined stofs and rtofs currents to ${rwps_current}"
     ###############################################################################

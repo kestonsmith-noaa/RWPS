@@ -122,7 +122,7 @@ else
 fi
 ###############################################################################
 
-if [ $JustNBMWind=="Flase" ]; then
+if [[ "${JustNBMWind}" = "False" ]]; then
 ###############################################################################
 # (B)
 #interpolate rrfs hi domain winds to rwps mesh
@@ -263,7 +263,7 @@ if [ $JustNBMWind=="Flase" ]; then
 ###############################################################################
 else
 #add prescribed error covariance for nbm oc domain (assumed constant 100. (m/s)^2 )
-   echo "KWS :  ${rwps_oc} ${rwps_wind}"
+    echo "KWS :  ${rwps_oc} ${rwps_wind}"
     python ${USHrwps}/preprocess/add_err_var_to_file.py ${rwps_oc} ${nbm_oc_dist} 100.
     export err=$?; err_chk                 # error checking
     cp ${rwps_oc} ${rwps_wind}
